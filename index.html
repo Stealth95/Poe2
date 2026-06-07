@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PoE2 Class Wheel & RIP Tracker</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="app-shell">
+
+    <section class="hero-panel" aria-labelledby="page-title">
+  <p class="eyebrow">Class Fate</p>
+  <h1 id="page-title">PoE2 Class Wheel</h1>
+  <p class="intro">
+    Spin for your next exile, track how far each run got, bury fallen characters in the graveyard.
+  </p>
+</section>
+
+    <div class="main-dashboard">
+      <div class="dashboard-column wheel-column">
+        <section class="wheel-card" aria-label="Class wheel spinner">
+                  <div class="wheel-wrap" id="wheelWrap" role="button" tabindex="0" aria-label="Spin the class wheel" title="Click the wheel to spin">
+                    <div class="pointer" aria-hidden="true"></div>
+                    <canvas id="wheel" width="720" height="720" aria-label="Wheel of PoE2 classes"></canvas>
+                  </div>
+
+                  <div class="controls">
+                    <button id="spinBtn" class="primary-btn" type="button">Spin the Wheel</button>
+                    <button id="soundBtn" class="ghost-btn" type="button" aria-pressed="false">Sound: Off</button>
+                    <button id="compactBtn" class="ghost-btn" type="button" aria-pressed="false">Compact: Off</button>
+                  </div>
+
+                  <div class="result-panel" aria-live="polite">
+                    <span class="label">Chosen class</span>
+                    <strong id="winnerText">Awaiting fate...</strong>
+                    <small id="oddsText">Last winner penalty: none yet.</small>
+                  </div>
+                </section>
+        <section class="current-run-card collapsible-panel" data-panel="current" aria-labelledby="current-run-title">
+                  <div class="history-header">
+                    <div>
+                      <p class="eyebrow">Active Exile</p>
+                      <h2 id="current-run-title">Current Run</h2>
+                      <p class="section-copy">The newest spin becomes your active run. Update level and notes here</p>
+                    </div>
+                    <span id="currentRunPill" class="pill">No active run</span>
+                  </div>
+                  <div id="currentRunBody" class="current-run-body"></div>
+                </section>
+        <section class="stats-card collapsible-panel" data-panel="stats" aria-labelledby="stats-title">
+                <div class="history-header">
+                  <div>
+                    <p class="eyebrow">Run Analytics</p>
+                    <h2 id="stats-title">Stats</h2>
+                    <p class="section-copy">A tiny dashboard for your bad decisions and glorious deaths.</p>
+                  </div>
+                  <span id="statsUpdated" class="pill">No data</span>
+                </div>
+
+                <div id="statsGrid" class="stats-grid"></div>
+                <div class="recent-panel">
+                  <h3>Last 5 Winners</h3>
+                  <ol id="lastFiveList" class="last-five-list"></ol>
+                </div>
+              </section>
+      </div>
+
+      <div class="dashboard-column info-column">
+        <section class="rules-card collapsible-panel" data-panel="rules" aria-labelledby="rules-title">
+                  <div class="history-header">
+                    <div>
+                      <p class="eyebrow">Wheel Rules</p>
+                      <h2 id="rules-title">Presets</h2>
+                      <p class="section-copy">Choose how cruel the wheel should be.</p>
+                    </div>
+                    <span id="currentPresetPill" class="pill">Fair Wheel</span>
+                  </div>
+
+                  <div class="preset-grid" id="presetGrid" role="radiogroup" aria-label="Wheel rule presets">
+                    <button class="preset-card" type="button" data-preset="fair" role="radio" aria-checked="true">
+                      <strong>Fair Wheel</strong>
+                      <span>Last winner is reduced. All other classes stay equal.</span>
+                    </button>
+                    <button class="preset-card" type="button" data-preset="chaos" role="radio" aria-checked="false">
+                      <strong>Chaos Mode</strong>
+                      <span>Pure random. No mercy, no memory.</span>
+                    </button>
+                    <button class="preset-card" type="button" data-preset="noRepeat" role="radio" aria-checked="false">
+                      <strong>No Repeat</strong>
+                      <span>The last winner cannot win the very next spin.</span>
+                    </button>
+                    <button class="preset-card" type="button" data-preset="punishment" role="radio" aria-checked="false">
+                      <strong>Punishment</strong>
+                      <span>Classes that died early become more likely.</span>
+                    </button>
+                    <button class="preset-card" type="button" data-preset="mercy" role="radio" aria-checked="false">
+                      <strong>Mercy</strong>
+                      <span>Classes with many RIPs become less likely for a while.</span>
+                    </button>
+                  </div>
+
+                  <div class="class-pool-panel">
+                    <div class="mini-panel-header">
+                      <div>
+                        <h3>Class Pool</h3>
+                        <p>Untick classes you do not want the wheel to pick.</p>
+                      </div>
+                      <span id="classPoolSummary" class="pill">8 / 8 active</span>
+                    </div>
+                    <div id="classToggleGrid" class="class-toggle-grid" aria-label="Classes included in the wheel"></div>
+                  </div>
+
+                  <div class="weight-panel">
+                    <h3>Current chances</h3>
+                    <p id="fairnessSummary" class="fairness-summary">Chances update after every spin and rule change.</p>
+                    <div id="chanceBars" class="chance-bars"></div>
+                  </div>
+                </section>
+        <section class="history-card collapsible-panel" data-panel="history" aria-labelledby="history-title">
+                  <div class="history-header">
+                    <div>
+                      <p class="eyebrow">Chronicle</p>
+                      <h2 id="history-title">Run History</h2>
+                      <p class="section-copy">Runs scroll inside this panel, so the page stays short and the stats stay easy to reach.</p>
+                    </div>
+                    <span id="historyCount" class="pill">0 saved</span>
+                  </div>
+
+                  <ol id="historyList" class="history-list"></ol>
+                  <p id="emptyHistory" class="empty-state">No spins saved yet. Spin once to write the first entry.</p>
+                </section>
+        <section class="graveyard-card collapsible-panel" data-panel="graveyard" aria-labelledby="graveyard-title">
+                <div class="history-header">
+                  <div>
+                    <p class="eyebrow">RIP Graveyard</p>
+                    <h2 id="graveyard-title">Fallen Exiles</h2>
+                    <p class="section-copy">Dead characters appear here automatically when a run is marked RIP.</p>
+                  </div>
+                  <span id="graveyardCount" class="pill">0 RIPs</span>
+                </div>
+
+                <ul id="graveyardList" class="graveyard-list"></ul>
+                <p id="emptyGraveyard" class="empty-state">No fallen exiles yet. For now, Wraeclast is suspiciously quiet.</p>
+              </section>
+      </div>
+    </div>
+
+    <section class="backup-card collapsible-panel" data-panel="backup" aria-labelledby="backup-title">
+  <div class="history-header">
+    <div>
+      <p class="eyebrow">Save System</p>
+      <h2 id="backup-title">Backup & Restore</h2>
+      <p class="section-copy">
+        Your data auto-saves in this browser using one versioned localStorage file. Export a backup if you switch browser or PC.
+      </p>
+    </div>
+    <span id="saveStatusPill" class="pill">Saved locally</span>
+  </div>
+
+  <div class="backup-grid">
+    <div class="backup-panel">
+      <h3>Backup</h3>
+      <p>Download a JSON backup containing your settings, history, graveyard info, comments, and save version.</p>
+      <button id="exportBtn" class="primary-btn compact-btn" type="button">Export Save</button>
+    </div>
+
+    <form id="importForm" class="backup-panel">
+      <h3>Restore</h3>
+      <p>Import a backup exported from this tool. You can merge it with your current save or replace everything.</p>
+      <label class="file-picker">
+        <span>Choose save file</span>
+        <input id="importFile" type="file" accept="application/json,.json" />
+      </label>
+      <div class="button-row">
+        <button id="mergeImportBtn" class="ghost-btn compact-btn" type="submit" value="merge">Merge Import</button>
+        <button id="replaceImportBtn" class="ghost-btn compact-btn danger-btn" type="submit" value="replace">Replace Save</button>
+      </div>
+    </form>
+
+    <div class="backup-panel danger-panel">
+      <h3>Danger Zone</h3>
+      <p>Reset deletes the local save from this browser. Export first if you want to keep a backup.</p>
+      <button id="resetBtn" class="ghost-btn compact-btn danger-btn" type="button">Reset Everything</button>
+    </div>
+  </div>
+
+  <div id="backupReminder" class="backup-reminder" role="status">Backup reminder ready.</div>
+  <div id="backupStatus" class="sync-status" role="status">Autosave ready.</div>
+</section>
+
+  </main>
+</body>
+</html>
